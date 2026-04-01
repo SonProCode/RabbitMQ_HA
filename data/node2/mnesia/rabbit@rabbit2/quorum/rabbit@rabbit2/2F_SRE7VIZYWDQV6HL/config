@@ -1,0 +1,29 @@
+#{await_condition_timeout => 30000,broadcast_time => 100,
+  cluster_name => '%2F_sre_quorum_test',
+  friendly_name => "queue 'sre_quorum_test' in vhost '/'",
+  id => {'%2F_sre_quorum_test',rabbit@rabbit2},
+  initial_members =>
+      [{'%2F_sre_quorum_test',rabbit@rabbit1},
+       {'%2F_sre_quorum_test',rabbit@rabbit2},
+       {'%2F_sre_quorum_test',rabbit@rabbit3}],
+  install_snap_rpc_timeout => 120000,
+  log_init_args =>
+      #{snapshot_interval => 8192,uid => <<"2F_SRE7VIZYWDQV6HL">>},
+  machine =>
+      {module,rabbit_fifo,
+          #{become_leader_handler =>
+                {rabbit_quorum_queue,become_leader,
+                    [{resource,<<"/">>,queue,<<"sre_quorum_test">>}]},
+            created => 1775030897066,dead_letter_handler => undefined,
+            delivery_limit => undefined,expires => undefined,
+            max_bytes => undefined,max_in_memory_bytes => undefined,
+            max_in_memory_length => undefined,max_length => undefined,
+            msg_ttl => undefined,name => '%2F_sre_quorum_test',
+            overflow_strategy => drop_head,
+            queue_resource => {resource,<<"/">>,queue,<<"sre_quorum_test">>},
+            single_active_consumer_on => false}},
+  metrics_key => {resource,<<"/">>,queue,<<"sre_quorum_test">>},
+  ra_event_formatter =>
+      {rabbit_quorum_queue,format_ra_event,
+          [{resource,<<"/">>,queue,<<"sre_quorum_test">>}]},
+  tick_timeout => 5000,uid => <<"2F_SRE7VIZYWDQV6HL">>}.

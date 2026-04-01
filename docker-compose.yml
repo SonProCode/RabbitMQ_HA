@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # Load Balancer
+  haproxy:
+    image: haproxy:2.8
+    container_name: haproxy_lb
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    ports:
+      - "5672:5672"    # AMQP Port cho App
+      - "15672:15672"  # Management UI Port
+      - "8404:8404"    # HAProxy Stats
+    networks: [sre_net]
+    depends_on: [rabbit1, rabbit2, rabbit3]
+
+  # RabbitMQ Cluster Nodes
+  rabbit1:
+    image: rabbitmq:3.12-management
+    container_name: rabbit1
+    hostname: rabbit1
+    environment:
+      - RABBITMQ_ERLANG_COOKIE=SRE_SECRET_CLUSTER
+    volumes:
+      - ./config/rabbitmq1.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - ./config/definitions.json:/etc/rabbitmq/definitions.json:ro
+      - ./data/node1:/var/lib/rabbitmq
+    networks: [sre_net]
+
+  rabbit2:
+    image: rabbitmq:3.12-management
+    container_name: rabbit2
+    hostname: rabbit2
+    environment:
+      - RABBITMQ_ERLANG_COOKIE=SRE_SECRET_CLUSTER
+    volumes:
+      - ./config/rabbitmq2.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - ./config/definitions.json:/etc/rabbitmq/definitions.json:ro
+      - ./data/node2:/var/lib/rabbitmq
+    networks: [sre_net]
+
+  rabbit3:
+    image: rabbitmq:3.12-management
+    container_name: rabbit3
+    hostname: rabbit3
+    environment:
+      - RABBITMQ_ERLANG_COOKIE=SRE_SECRET_CLUSTER
+    volumes:
+      - ./config/rabbitmq3.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - ./config/definitions.json:/etc/rabbitmq/definitions.json:ro
+      - ./data/node3:/var/lib/rabbitmq
+    networks: [sre_net]
+
+  # Centralized Logging
+  syslog-server:
+    image: voxxit/rsyslog
+    container_name: syslog_server
+    networks: [sre_net]
+
+networks:
+  sre_net:
+    driver: bridge
